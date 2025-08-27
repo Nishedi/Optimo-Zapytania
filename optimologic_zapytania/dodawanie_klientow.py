@@ -1,7 +1,7 @@
 import requests
 
-url = "http://localhost:3000/api/customers/customer/create_multiple"
-token = "ee77de79-bc35-480e-856a-e1f7249e2c04"
+url = "https://dev-vrp.optimologic.com/api/customers/customer/create_multiple"
+token = "4d6c0a04-9402-44b2-a6ee-1621387d9d1d"
 
 payload = [
     {"name": f"company{i+1}", "comments": ""}

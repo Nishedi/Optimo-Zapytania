@@ -1,8 +1,7 @@
 import requests
 import random
-
-base_url = "http://localhost:3000"
-token = "ee77de79-bc35-480e-856a-e1f7249e2c04"
+token = "4d6c0a04-9402-44b2-a6ee-1621387d9d1d"
+base_url = "https://dev-vrp.optimologic.com"
 
 # Przykładowe amerykańskie kody pocztowe
 us_zip_codes = ["10001", "90210", "60601", "33101", "94105", "30301", "77001", "85001", "48201", "15201"]
@@ -21,9 +20,9 @@ headers = {
     "Content-Type": "application/json"
 }
 
-for i in range(1):
+for i in range(8):
 
-    customer_id = f"{i+1}"  # Zamień na faktyczne ID klientów!
+    customer_id = f"{i+5323}"  # Zamień na faktyczne ID klientów!
     print(f"Adding addresses for customer ID: {customer_id}")
     url = f"{base_url}/api/customers/{customer_id}/address/create_multiple"
     addresses = []

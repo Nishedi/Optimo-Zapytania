@@ -2,10 +2,8 @@ import random
 from datetime import date, timedelta
 import requests
 import json
-
-url = "http://localhost:3000/api/orders/order/create"
-token = "ee77de79-bc35-480e-856a-e1f7249e2c04"
-
+url = "https://dev-vrp.optimologic.com/api/orders/order/create"
+token = "4d6c0a04-9402-44b2-a6ee-1621387d9d1d"
 def random_august_date():
     day = random.randint(1, 31)
     return date(2025, 8, day)
@@ -34,8 +32,8 @@ headers = {
 }
 
 orders = []
-for _ in range(50):
-    origin_billing_id = random.randint(2, 51)
+for _ in range(2):
+    origin_billing_id = random.randint(2, 51)+11432
     # destination id: different & at least 5 apart
     offset = random.choice([i for i in range(5, 50) if origin_billing_id + i <= 51 or origin_billing_id - i >= 2])
     if origin_billing_id + offset <= 51:
@@ -63,13 +61,13 @@ for _ in range(50):
         "delivery_time_from": "00:00",
         "delivery_time_to": "23:59",
         "delivery_all_day": False,
-        "group_id": 1,
+        "group_id": 128,
         "delivery_preference": "R",
         "is_splittable": random.choice([True, False]),
         "delivered_as_one": False,
         "is_consolidated": False,
         "is_archived": False,
-        "hub_id": 1,
+        "hub_id": 54,
         "actual_number_of_pallet_spots": pallet_spots,
         "container_type": "B",
         "actual_total_weight": total_weight,
