@@ -3,23 +3,18 @@ import time
 import requests
 from dotenv import load_dotenv
 import os
-from io import BytesIO
-
-from PIL import Image
-
-from datetime import datetime
 
 load_dotenv()
-api_token = os.getenv("API_TOKEN")
+
 URL = os.getenv("URL")
-PHOTO_PATH = "test.png"  # <-- podmień na właściwy
+PHOTO_PATH = "test.png"
 session = requests.Session()
 csrf_url = f"{URL}/api/"
 crsf_response = session.get(csrf_url)
 csrf_token = crsf_response.cookies.get('csrftoken')
 
 
-def upload_file():
+def upload_file(api_token, is_printing=False):
     upload_url = f"{URL}/api/files/upload/"
 
     headers = {
@@ -33,39 +28,34 @@ def upload_file():
     }
     response = session.post(upload_url, files=files, headers=headers)
     print(f"Wstawianie pliku: {response.status_code}")
-    # print(response.text)
+    if is_printing:
+        print(response.text)
     return response.json().get("id")
-def add_photo_to_order(file_id):
-    ORDER_ID = 23876
-    FIELD = "rate_confirmation"
 
+def add_trailer_photo_to_order(file_id, api_token, trip_id=287, order_id = 18919,  FIELD="rate_confirmation", is_printing=False):
     headers = {
         "Authorization": f"Bearer {api_token}",
         "Accept": "application/json",
         "X-CSRFToken": csrf_token
     }
-    # print(file_id)
-
-    add_photo_url = f"{URL}/api/orders/{ORDER_ID}/photos/add?field={FIELD}"
-    # Upewnij się, że file_id jest int!
+    add_photo_url = f"{URL}/api/orders/trips/{trip_id}/{order_id}/photos/"
     payload = [int(file_id)]
-
 
     response = requests.post(add_photo_url, json=payload, headers=headers)
     print(f"Przypisywanie pliku do zamówienia: {response.status_code}")
-    # print(response.text)
+    if is_printing:
+        print(response.text)
 
+def download_and_show_trailer_photo(api_token, trip_id=23876, FIELD="rate_confirmation", is_printing=False):
 
-def download_and_show():
-    ORDER_ID = 23876
-    FIELD = "rate_confirmation"
-    API_URL = f"{URL}/api/orders/{ORDER_ID}/photos/?field={FIELD}"
+    API_URL = f"{URL}/api/orders/trips/{trip_id}/photos/"
     headers = {
         "Authorization": f"Bearer {api_token}",
         "Content-Type": "application/json"
     }
     response = requests.get(API_URL, headers=headers)
-
+    if is_printing:
+        print(response.text)
     if response.status_code == 200:
         print(f"Pobranie zdjęć zamówienia: {response.status_code}")
         data = response.json()
@@ -76,9 +66,8 @@ def download_and_show():
 
             file_response = requests.get(file_url, headers=headers)
             if file_response.status_code == 200:
-                with open("output/"+file_name, "wb") as img_file:
+                with open("output/"+i+file_name, "wb") as img_file:
                     img_file.write(file_response.content)
-                # print(f"Pobrano zdjęcie: {file_name}")
 
                 # img = Image.open(BytesIO(file_response.content))
                 # img.show()
@@ -87,11 +76,8 @@ def download_and_show():
     else:
         print(f"Błąd pobierania listy zdjęć: {response.status_code}")
 
-def remove_photo(file_id):
-    ORDER_ID = 23876
-    FIELD = "rate_confirmation"
-    remove_photo_url = f"{URL}/api/orders/{ORDER_ID}/photos/remove?field={FIELD}"
-    # print(file_id)
+def remove_trailer_photo(file_id, api_token, trip_id = 23876, FIELD ="rate_confirmation", is_printing=False):
+    remove_photo_url = f"{URL}/api/orders/trips/{trip_id}/driver_confirmation/photos/remove"
     payload = [file_id]
 
     headers = {
@@ -101,11 +87,19 @@ def remove_photo(file_id):
     }
     response = requests.post(remove_photo_url, json=payload, headers=headers)
     print(f"Odpinanie zdjęcia od zamówienia: {response.status_code}")
-    # print(response.text)
+    if is_printing:
+        print(response.text)
 
-file_id = upload_file()
-add_photo_to_order(file_id)
+api_token = os.getenv("API_TOKEN_DRIVER")
+FIELD = "bill_lading"
+TRIP_NUMBER = 287
+
+is_printing=True
+
+file_id = upload_file(api_token)
+print(file_id)
+# add_trailer_photo_to_order(file_id, api_token, TRIP_NUMBER, FIELD, is_printing=is_printing)
+# time.sleep(2)
+download_and_show_trailer_photo(api_token, TRIP_NUMBER, FIELD, is_printing=is_printing)
 time.sleep(2)
-download_and_show()
-time.sleep(2)
-remove_photo(file_id)
+# remove_trailer_photo(file_id, api_token, TRIP_NUMBER, FIELD, is_printing=True)
